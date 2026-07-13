@@ -1,0 +1,884 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\hypersetup{hidelinks,pdftitle={Approximation Methods for Gaussian Wave Packet Analysis},pdfauthor={Chenxi Yao}}
+
+\graphicspath{{./}}
+\setlength{\parskip}{0pt}
+\setlength{\parindent}{1.5em}
+\setlength{\emergencystretch}{2em}
+\hypersetup{colorlinks=false}
+
+\title{Approximation Methods for Gaussian Wave Packet\\Analysis}
+\author{Chenxi Yao}
+\date{May 16, 2025}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+
+\clearpage
+
+\section{Introduction}
+
+\subsection{Background of Wave Packets}
+
+To have a better understanding of the Gaussian wave packet, we firstly introduce the
+wave packet which is defined as: To be more specific, if we suppose $\phi(k)$ satisfies
+Gaussian distribution (or normal distribution), then the result can be simplified to the form
+$f(x)=Ae^{-ax^2}e^{ikx}$ by applying \textbf{Inverse Fourier Transform Integral}.
+
+Need to be mentioned, the Gaussian wave packet remains Gaussian under Fourier
+transformation, meaning it preserves its Gaussian shape both in position space (x-space) and
+momentum space (k-space). Even more remarkably, when considering the \textbf{Heisenberg
+uncertainty} principle, the Gaussian wave packet achieves the minimum uncertainty, i.e.,
+\begin{equation}
+    \Delta x\Delta p=\frac{\hbar}{2},
+\end{equation}
+which implies that the Gaussian wave packet is the optimal compromise between position
+and momentum precision.
+
+Now, let's turn back to the form $f(x)=Ae^{-ax^2}e^{ikx}$. The first part $Ae^{-ax^2}$,
+is known as \textbf{Gaussian Envelope}, it describes the wave packet's distribution in position space and
+ensures the probability density integral:
+\begin{equation}
+    \int |\psi(x)|^2\,dx=1,
+\end{equation}
+satisfying quantum mechanical probability conservation and reflecting \textbf{particle-like behavior}.
+
+The second part \textbf{phase factor} $e^{ik_0x}$, however, explicitly defines the propagation direction
+of the wave packet via the momentum term $k_0$, embodying \textbf{wave-like properties}.
+
+\subsection{Project Objectives}
+
+This report aims to approximate the Gaussian Wave packet by applying \textbf{Interpolating
+or fitting methods} we learned in Numerical Analysis. Here, to simplify the process,
+we take $A=1$, $a=1/20$, $k=5$ and ignore the imaginary part, so we only consider
+$f(x)=e^{-\frac{1}{20}x^2}\cos(5x)$, i.e.,
+
+\clearpage
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{gaussian_wave_packet.png}
+    \caption{$f(x)=e^{-\frac{1}{20}x^2}\cos(5x)$}
+\end{figure}
+
+\section{Numerical Methods}
+
+\subsection{Polynomial Interpolation}
+
+Polynomial Interpolation is a method that we use some information of the original
+function to construct a polynomial in order to approximate this function. The information
+could be the function values or derivatives for some finite sets of real points
+$\{x_1,x_2,\ldots,x_n\}$. Here we introduce a notation $P_n$, which refers to the interpolating
+polynomial with its degree no larger than a positive integer $n$.
+
+In fact, there are mainly two reasons for constructing such polynomials: 1) Due to the
+computational storage constraints, it's more economical to store the interpolating polynomial
+$P_n$ than the original function $f(x)$. 2) In most of the cases, we only know the
+information of finite number of points, so we have no choice but to use these limited
+information to approximate $f(x)$.
+
+\noindent\textbf{(I)Lagrange Interpolation:}
+
+If the function values of finite real points are given, then Lagrange Interpolation is often
+the first-priority method due to its simplicity, explicit formula, and foundational role in
+numerical analysis.
+
+1. The idea to construct Lagrange Interpolation is as follow:
+
+(1)Set definition and Notation: Denote $N^*=\{0,1,2,\ldots,n\}$. Suppose $x_i$ and $y_i$ with
+$i\in N^*$ are real numbers, here we only require $x_i\ne x_j$ for distinct $i$ and $j$ in $N^*$.
+$P_n$ denotes the vector space of all polynomials with real coefficients of degree at most $n$.
+
+(2)Required Property: For any set of $n+1$ distinct nodes $\{(x_i,y_i)\}_{i=0}^{n}$, there exists a
+
+\clearpage
+
+unique interpolating polynomial $p_n\in P_n$ such that:
+\[
+    p_n(x_i)=y_i,\qquad \forall i\in\{0,1,\ldots,n\}.
+\]
+
+(3)Construction: Suppose that $n\ge 1$. There exist polynomials $L_k\in P_n$, $k=0,1,\ldots,n$,
+such that for all $i,k=0,1,\ldots,n$:
+\[
+    L_k(x_i)=
+    \begin{cases}
+        1, & \text{if }i=k,\\
+        0, & \text{if }i\ne k.
+    \end{cases}
+\]
+Moreover, the following polynomial satisfies (2):
+\[
+    p_n(x)=\sum_{k=0}^{n}L_k(x)y_k.
+\]
+Now, the final step is to construct $L_k$, and we find that
+\[
+    \prod_{\substack{j=0\\j\ne k}}^{n}\frac{x-x_j}{x_k-x_j}
+\]
+is the desired form.
+
+Therefore,
+\[
+    p_n(x)=\sum_{k=0}^{n}\left(\prod_{\substack{j=0\\j\ne k}}^{n}
+    \frac{x-x_j}{x_k-x_j}\right)y_k.
+\]
+
+\noindent\textbf{(II)Hermite Interpolation:}
+
+Hermite Interpolation can be regarded as the expansion of Lagrange Interpolation. For
+the distinct interpolating points $x_i$, with $i\in N^*$, both function values ($y_i$) and derivative
+values ($z_i$) are provided.
+
+(1)Set definition and Notation: Similar as the content in Lagrange Interpolation. The
+only difference is that we find the interpolating polynomial in $P_{2n+1}$, this is because we
+have extra $n+1$ derivative values for these points.
+
+(2)Required Property: For any set of $n+1$ distinct nodes $\{(x_i,y_i,z_i)\}_{i=0}^{n}$, there exists a
+unique interpolating polynomial $p_{2n+1}\in P_{2n+1}$ such that:
+\[
+\begin{aligned}
+    p_{2n+1}(x_i)&=y_i, &&\forall i\in\{0,1,\ldots,n\},\\
+    p'_{2n+1}(x_i)&=z_i, &&\forall i\in\{0,1,\ldots,n\}.
+\end{aligned}
+\]
+
+(3)Construction: Similar as Lagrange Interpolation, we construct two groups $H_k$ and
+$K_k$ for function values and derivative values respectively. Remember, in Lagrange Interpolation,
+we introduce Lagrange basis polynomials $L_k$, the aim is
+to decouple the influence of extraneous interpolation nodes on the function value at a
+specific node, ensuring that each interpolated value at $y_i$ depends exclusively on its corresponding
+data point $x_i$. Inspired from this, we can take advantage of the $L_k$ which need
+to satisfy the following requirements:
+\begin{equation}
+    H_k(x_i)=
+    \begin{cases}
+        1, & i=k,\\
+        0, & i\ne k.
+    \end{cases}
+\end{equation}
+
+\clearpage
+
+\noindent\textbf{(III)Chebyshev Nodes:}
+
+(2)Motivation: Polynomial interpolation at equidistant nodes may suffer from large oscillations
+near the interval endpoints, a phenomenon known as the Runge phenomenon.
+To address this, we introduce Chebyshev nodes, which cluster more densely near the
+endpoints and reduce interpolation error in the $\infty$-norm.
+
+(3)Definition: For interpolation over the interval $[-1,1]$, the Chebyshev nodes of the first
+kind are given by:
+\[
+    x_k=\cos\left(\frac{2k+1}{2n+2}\pi\right),\qquad k=0,1,\ldots,n.
+\]
+These can be scaled linearly to any interval $[a,b]$ by the transformation:
+\[
+    x_k^{[a,b]}=\frac{a+b}{2}+\frac{b-a}{2}x_k.
+\]
+
+(4)Key Property: When using Chebyshev nodes, the Lebesgue constant grows logarithmically
+with $n$, as opposed to exponentially for equidistant nodes. This results in more
+stable and accurate interpolation, particularly for high-degree polynomials.
+
+(5)Theoretical Justification: According to \emph{Numerical Analysis} by S"uli and Mayers, Chebyshev
+interpolation minimizes the interpolation error in the uniform norm:
+\[
+    \|f-p_n\|_\infty\le (1+\Lambda_n)\|f-p_n^*\|_\infty,
+\]
+where $\Lambda_n$ is the Lebesgue constant, and $p_n^*$ is the best polynomial approximation of degree
+at most $n$. With Chebyshev nodes, $\Lambda_n=\mathcal{O}(\log n)$, whereas for equidistant nodes,
+$\Lambda_n=\mathcal{O}(2^n)$.
+
+(6)Practical Impact: By choosing Chebyshev nodes, the interpolating polynomial better
+approximates oscillatory functions like $f(x)=e^{-x^2/20}\cos(5x)$, especially near the
+endpoints of the interpolation interval. As demonstrated in Figure 4.3 and 4.4, both
+Lagrange and Hermite interpolations gain significantly in accuracy and stability when
+switched from equidistant to Chebyshev nodes.
+
+\subsection{Least Squares Fitting:}
+
+(2)Objective: When interpolation becomes unstable or the data contains noise, it is often
+more desirable to seek an approximating function that does not necessarily interpolate
+the data but instead minimizes the discrepancy in a least-squares sense. This leads to
+the least squares fitting approach.
+
+(3)Formulation: Given data points $\{(x_i,f_i)\}_{i=0}^{m}$, and a chosen basis $\{\phi_k(x)\}_{k=0}^{n}$, the least
+squares approximation $p_n(x)=\sum_{k=0}^{n}c_k\phi_k(x)$ minimizes the sum of squared errors:
+\[
+    \sum_{i=0}^{m}\bigl(f_i-p_n(x_i)\bigr)^2.
+\]
+Equivalently, in matrix form, if $A_{ik}=\phi_k(x_i)$, then the optimal coefficient vector $\mathbf{c}$ satisfies
+the normal equations:
+\[
+    A^TA\mathbf{c}=A^T\mathbf{f}.
+\]
+
+\clearpage
+
+(4)Continuous Case: In the continuous least squares problem over interval $[a,b]$, the goal
+is to minimize:
+\[
+    \|f-p_n\|_2^2=\int_a^b\left(f(x)-\sum_{k=0}^{n}c_k\phi_k(x)\right)^2dx.
+\]
+The optimal coefficients satisfy the orthogonality conditions:
+\[
+    \langle f-p_n,\phi_j\rangle=0,\qquad j=0,1,\ldots,n,
+\]
+where the inner product is defined by $\langle g,h\rangle=\int_a^b g(x)h(x)\,dx$.
+
+(5)Choice of Basis: In practice, polynomial bases (e.g., monomials, Legendre, Chebyshev)
+are used. Orthogonal polynomials lead to simplified coefficient computations due to the
+diagonal structure of the Gram matrix.
+
+(6)Advantages and Limitations: Least squares fitting offers greater numerical stability
+and robustness to perturbations or measurement noise compared to interpolation. However,
+the approximant may not pass through any of the data points. When the underlying
+function exhibits oscillatory behavior, special care must be taken in the choice of basis
+and domain scaling to avoid ill-conditioning.
+
+(7)Application to Gaussian Wave Packet: When fitting $f(x)=e^{-x^2/20}\cos(5x)$ over
+$[-10,10]$, least squares fitting can effectively capture the general shape with fewer oscillations
+at endpoints. When using Chebyshev or Legendre polynomials as basis functions,
+the continuous least squares method provides a globally smooth and computationally
+efficient approximation.
+
+\noindent\textbf{(IV) Spline Interpolation:}
+
+(2)Motivation: Polynomial interpolation using high-degree global polynomials often suffers
+from Runge's phenomenon, especially near endpoints. To overcome this, spline interpolation
+employs low-degree polynomials defined piecewise over subintervals, ensuring
+both local accuracy and global smoothness.
+
+(3)Definition: A spline of degree $k$ on a partition $a=x_0<x_1<\cdots<x_n=b$ is a
+function $S(x)$ such that:
+\begin{itemize}
+    \item $S\in C^{k-1}[a,b]$, i.e., $S$ is $k-1$ times continuously differentiable on the entire interval;
+    \item On each subinterval $[x_i,x_{i+1}]$, $S(x)$ is a polynomial of degree at most $k$.
+\end{itemize}
+The most common case is the \textbf{cubic spline} ($k=3$), which balances flexibility and
+smoothness.
+
+(4)Construction: To uniquely determine the spline, continuity constraints and boundary
+conditions are imposed. In the case of natural cubic splines, the second derivative at the
+endpoints is set to zero:
+\[
+    S''(x_0)=0,\qquad S''(x_n)=0.
+\]
+A system of linear equations is derived from these smoothness conditions, which can be
+efficiently solved due to the tridiagonal structure of the matrix.
+
+(5)Advantages: Compared with high-degree polynomial interpolation, spline interpolation
+offers:
+\begin{itemize}
+    \item Superior stability on large intervals;
+    \item Local control -- modification of one data point affects only nearby intervals;
+    \item High smoothness suitable for geometric modeling and data fitting.
+\end{itemize}
+
+\clearpage
+
+(6)Application to Gaussian Wave Packet: The function $f(x)=e^{-x^2/20}\cos(5x)$ is oscillatory
+but smooth. Cubic spline interpolation is especially suitable for such functions,
+preserving local detail while avoiding oscillations. In numerical experiments, spline
+approximations provide excellent accuracy with moderate node density, particularly in
+subintervals away from sharp oscillation crests.
+
+(7)Remark: When higher-order derivative information is available (e.g., Hermite-type
+conditions), Hermite splines or spline variants with tension can be used to enhance approximation
+near regions of rapid change.
+
+\section{Implementation Details}
+
+\subsection{Interpolation}
+
+\noindent(I) Polynomial Interpolation:
+
+(1)Equidistant Nodes
+
+Both Lagrange Interpolation and Hermite Interpolation share similar core algorithmic
+frameworks in MATLAB. Firstly, define functions and parameters: the range of x-axis is
+$[a,b]=[-10,10]$, $n=10$ and we take equidistant x nodes in \textbf{Linear space}. Notice that
+the Node spacing formula is:
+\[
+    x_j=-10+\frac{20k}{n},\qquad k=0,\ldots,n.
+\]
+
+Secondly, we construct interpolation polynomial by applying \textbf{Double Loop Iteration
+Method}, the internal loop is for the construction of base function $L_k$ while the external
+loop is for node-traversal.
+
+Thirdly, converts symbolic results (\textbf{subs()}) to IEEE 754 floating-point format (\textbf{double()})
+and make a graph by calling (\textbf{plot()}) with a title, labels and the range of y-axis
+$[-4,120]$.
+
+Polynomial Interpolation:
+
+(2)Chebyshev Nodes
+
+Chebyshev-based interpolation retains the same overarching structure as the equidistant
+approach, but with a revised node selection strategy to suppress Runge phenomenon near
+the endpoints.
+
+Firstly, define functions and parameters: let $[a,b]=[-10,10]$, $n=10$. Chebyshev
+nodes are selected in cosine-space rather than linear space, and then scaled to the interval
+$[a,b]$ using:
+\[
+    x_j=\frac{a+b}{2}+\frac{b-a}{2}\cos\left(\frac{2j+1}{2(n+1)}\pi\right),
+    \qquad j=0,1,\ldots,n.
+\]
+The resulting nodes cluster more densely near the endpoints to reduce large polynomial
+oscillations.
+
+Secondly, construct the interpolation polynomial with the same \textbf{Double Loop Iteration
+Method} as in the equidistant case. The inner loop handles the basis construction
+(via $L_k(x)$), while the outer loop traverses all $n+1$ Chebyshev nodes.
+
+\clearpage
+
+Thirdly, convert symbolic expressions using \textbf{subs()} and then numerically evaluate
+them with \textbf{double()}. The resulting approximation is visualized with \textbf{plot()}, where
+the plotting range remains $[a,b]=[-10,10]$, and the y-axis is adjusted to $[-4,4]$ for
+Chebyshev-based interpolants due to reduced overshoot. Titles and axis labels are added
+for clarity.
+
+Notably, Chebyshev nodes dramatically improve accuracy at boundary regions and
+produce visibly smoother curves compared with equidistant-node interpolation, particularly
+for oscillatory functions like $f(x)=e^{-x^2/20}\cos(5x)$. Spline Interpolation:
+
+\noindent(II)Spline interpolation:
+
+Spline interpolation differs fundamentally from global polynomial interpolation by employing
+piecewise cubic polynomials defined over subintervals, ensuring local control and
+global smoothness. In MATLAB, the implementation relies on built-in or symbolic construction
+methods.
+
+Firstly, define the problem setting: the interpolation domain is $[a,b]=[-10,10]$, and the
+number of data points is set as $n+1=11$. Nodes $x_j$ are chosen as either equidistant
+or Chebyshev points depending on the approximation goal. Function values $f(x_j)$ are
+computed accordingly.
+
+Secondly, construct the spline interpolant using MATLAB's \textbf{spline()} or \textbf{csape()}
+(from Curve Fitting Toolbox) for cubic spline interpolation. Alternatively, construct
+manually by solving the tridiagonal system derived from the second derivative continuity
+conditions:
+\[
+    h_i=x_{i+1}-x_i,\qquad i=0,\ldots,n-1,
+\]
+\[
+    \frac{h_{i-1}}{6}S''(x_{i-1})+\frac{h_{i-1}+h_i}{3}S''(x_i)
+    +\frac{h_i}{6}S''(x_{i+1})
+    =\frac{f(x_{i+1})-f(x_i)}{h_i}-\frac{f(x_i)-f(x_{i-1})}{h_{i-1}}.
+\]
+Impose boundary conditions such as \textbf{natural} (second derivatives vanish at endpoints)
+or \textbf{clamped} (first derivative prescribed). Solve for $S''(x_i)$ using efficient solvers like \textbf{linsolve()}
+or \textbf{backslash operator} (\texttt{\textbackslash}) for tridiagonal matrices.
+
+Thirdly, evaluate the spline on a fine mesh over $[a,b]$, e.g., 1000 uniform points. Use
+\textbf{ppval()} to evaluate piecewise polynomials. Visualization is carried out via \textbf{plot()} with
+blue or black lines for the spline and red dots for the nodes. The y-axis range is adjusted
+according to the smooth nature of the spline, typically $[-1,1]$.
+
+Finally, compare with global polynomial interpolation visually and numerically. Spline
+interpolants exhibit superior performance in handling oscillatory functions like $f(x)=
+e^{-x^2/20}\cos(5x)$, especially near the boundaries, where polynomial interpolation often fails.
+
+\subsection{Fitting}
+
+Least Squares Fitting:
+
+Least squares fitting aims to approximate a function by minimizing the total squared
+error rather than interpolating all data points. This makes it especially suitable when
+data is noisy or when a lower-degree approximation is desired for a complex function.
+
+Firstly, define the domain and parameters: the approximation interval is $[a,b]=
+[-10,10]$, and a set of $m+1$ sample points $\{x_i\}_{i=0}^{m}$ is generated using uniform spacing
+
+\clearpage
+
+(e.g., $m=1000$). The target function is evaluated as $f_i=f(x_i)$.
+
+Secondly, construct the design matrix $A$ based on the chosen polynomial basis. For
+example, when fitting a degree-$n$ polynomial using monomials:
+\[
+    A_{ik}=x_i^k,\qquad i=0,\ldots,m,\quad k=0,\ldots,n.
+\]
+This yields an overdetermined linear system $A\mathbf{c}\approx\mathbf{f}$, where $\mathbf{c}$ is the coefficient vector.
+Solve it using MATLAB's \textbf{backslash operator} (\texttt{\textbackslash}) or explicitly via the normal equations:
+\[
+    A^TA\mathbf{c}=A^T\mathbf{f}.
+\]
+
+Thirdly, evaluate the fitted polynomial at fine grid points using \textbf{polyval()} or symbolic
+substitution with \textbf{subs()} followed by numerical conversion with \textbf{double()}. The
+result is plotted via \textbf{plot()} over $[-10,10]$, together with the original function for visual
+comparison. Labels and titles are added for clarity.
+
+Alternative bases such as Chebyshev or Legendre polynomials can also be used to
+improve numerical conditioning. For example, Chebyshev fitting uses orthogonal basis
+functions $T_k(x)$, and corresponding values are computed via recurrence or symbolic expressions.
+
+Finally, root-mean-square error (RMSE) is computed as:
+\[
+    \mathrm{RMSE}=\sqrt{\frac{1}{m+1}\sum_{i=0}^{m}\bigl(f(x_i)-p(x_i)\bigr)^2}.
+\]
+This provides a quantitative assessment of approximation quality. Least squares fitting
+shows excellent global behavior and is robust against endpoint divergence, making it
+well-suited for approximating smooth functions like Gaussian-modulated wave packets.
+
+\section{Numerical Results}
+
+\subsection{Definition}
+
+$D=[-10,10]$, domain
+
+$M=[-8,8]$, the set of midpoints of $D$. Here midpoints are points that are close to the
+center of $D$, i.e., 0.
+
+$E=D\setminus M$
+
+$f_p$: The approximation of function $f$ by using Polynomial Interpolation.
+
+$x_{midpoint}$: Any $x\in M$
+
+$x_{endpoint}$: Any $x\in E$
+
+\subsection{Polynomial Interpolation}
+
+(1)Error Analysis
+
+Firstly, we compare the results of Lagrange Interpolation and Hermite Interpolation.
+
+\clearpage
+
+\begin{minipage}[t]{0.48\textwidth}
+    \centering
+    \captionsetup{hypcap=false,justification=raggedright,singlelinecheck=false}
+    \includegraphics[width=\linewidth]{lagrange_equidistant.png}
+    \captionof{figure}{Lagrange $f(x)=e^{-x^2/20}\cos(5x)$}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+    \centering
+    \captionsetup{hypcap=false,justification=raggedright,singlelinecheck=false}
+    \includegraphics[width=\linewidth]{hermite_equidistant.png}
+    \captionof{figure}{Hermite $f(x)=e^{-x^2/20}\cos(5x)$}
+\end{minipage}
+
+\vspace{1.2em}
+
+\begin{minipage}[t]{0.48\textwidth}
+    \centering
+    \captionsetup{hypcap=false,justification=raggedright,singlelinecheck=false}
+    \includegraphics[width=\linewidth]{lagrange_chebyshev.png}
+    \captionof{figure}{Lagrange-Chebyshev $f(x)=e^{-x^2/20}\cos(5x)$}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+    \centering
+    \captionsetup{hypcap=false,justification=raggedright,singlelinecheck=false}
+    \includegraphics[width=\linewidth]{hermite_chebyshev.png}
+    \captionof{figure}{Hermite-Chebyshev $f(x)=e^{-x^2/20}\cos(5x)$}
+\end{minipage}
+
+\vspace{1.2em}
+
+For Figure 2, the maximum real error in M is $\max_{x\in M}|f(x)-f_p(x)|=1.7422$, but
+the maximum real error in E is $\max_{x\in E}|f(x)-f_p(x)|=14.6846$; When considering
+root mean square error (In short, we denote it as RMSE), $RMSE_{inner}=0.8986$ for $x
+\in M$, $RMSE_{outer}=3.6001$. This shows that Errors near the endpoints exhibit significant
+amplification compared to those at the midpoints. For Figure 3, the maximum
+real error in M is $\max_{x\in M}|f(x)-f_p(x)|=2.2080$, but the maximum real error in E is
+$\max_{x\in E}|f(x)-f_p(x)|=118.6831$; When considering root mean square error (In short,
+we denote it as RMSE), $RMSE_{inner}=0.9699$ for $x\in M$, $RMSE_{outer}=23.8695$. For
+Figure 4, the maximum real error in M is $\max_{x\in M}|f(x)-f_p(x)|=1.9099$, the maximum
+real error in E is $\max_{x\in E}|f(x)-f_p(x)|=1.9100$; When considering root mean square
+error (In short, we denote it as RMSE), $RMSE_{inner}=0.6835$ for $x\in M$, $RMSE_{outer}=
+0.5926$. For Figure 5, the maximum real error in M is $\max_{x\in M}|f(x)-f_p(x)|=3.7947$,
+but the maximum real error in E is $\max_{x\in E}|f(x)-f_p(x)|=3.7940$; When considering
+root mean square error (In short, we denote it as RMSE), $RMSE_{inner}=1.6894$ for $x
+\in M$, $RMSE_{outer}=1.4792$.
+
+(2) Stability and Robustness
+
+\clearpage
+
+\begin{table}[H]
+    \centering
+    \caption{Maximum Real Errors (n=10)}
+    \begin{tabular}{lcc}
+        \toprule
+        Method & Lagrange & Hermite\\
+        \midrule
+        M & 1.7422 & 2.2080\\
+        E & 14.6846 & 118.6831\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \caption{Maximum Real Errors (n=10)}
+    \begin{tabular}{lcc}
+        \toprule
+        Method & Lagrange & Hermite\\
+        \midrule
+        M & 1.9099 & 3.7947\\
+        E & 1.9100 & 3.7940\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The stability of polynomial interpolation methods is heavily influenced by node distribution
+and function oscillatory behavior.
+
+\begin{itemize}
+    \item \textbf{Lagrange Interpolation:} Exhibits moderate stability for low-degree polynomials
+    ($n\le 10$) but suffers severely from Runge's phenomenon near endpoints when
+    using equidistant nodes. The condition number of the Vandermonde matrix grows
+    exponentially with $n$, making high-degree interpolation numerically unstable.
+
+    \item \textbf{Hermite Interpolation:} While theoretically more accurate due to derivative constraints,
+    its stability is compromised for the oscillatory function $f(x)=e^{-x^2/20}\cos(5x)$.
+    The inclusion of derivative data amplifies errors near endpoints, as shown by the
+    54-fold increase in maximum error (from 2.2080 to 118.6831) between M and E
+    regions.
+\end{itemize}
+
+Chebyshev nodes improve stability for both methods by reducing the Lebesgue constant
+from $\mathcal{O}(2^n)$ to $\mathcal{O}(\log n)$. For example, with Chebyshev nodes, obvious reduction
+for Maximum Real Error appear in set E for both Lagrange Interpolation and Hermite
+Interpolation.
+
+(3) Computational Complexity and Efficiency
+
+The computational cost of interpolation methods scales differently with problem size:
+
+\begin{table}[H]
+    \centering
+    \caption{Computational Complexity Comparison ($n=10$)}
+    \begin{tabular}{lcc}
+        \toprule
+        Method & Construction Cost & Evaluation Cost\\
+        \midrule
+        Lagrange & $\mathcal{O}(n^2)$ & $\mathcal{O}(n)$\\
+        Hermite & $\mathcal{O}(n^3)$ & $\mathcal{O}(n)$\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Key observations:
+
+\begin{itemize}
+    \item \textbf{Lagrange:} Efficient for small $n$ due to explicit basis formula. The double-loop
+    implementation requires $n(n+1)/2$ operations per evaluation point.
+
+    \item \textbf{Hermite:} Higher construction cost from solving $2n+1$ linear equations. Derivative
+    calculations add $\mathcal{O}(n^2)$ overhead per node.
+
+    \item \textbf{Node Selection:} Chebyshev node preprocessing adds negligible $\mathcal{O}(n)$ cost but
+
+\clearpage
+
+    significantly improves accuracy-per-computation ratios.
+\end{itemize}
+
+In practice, Lagrange interpolation with Chebyshev nodes provides the best trade-off
+between accuracy ($\max_{x\in E}$ error $=3.1221$) and computational efficiency for $n\le 20$.
+Hermite interpolation becomes viable only when precise derivative data is available and
+oscillation frequencies are moderate.
+
+\subsection{Spline Interpolation}
+
+(1) Error Analysis
+
+For spline interpolation, we evaluate the approximation quality by analyzing the maximum
+real error and root mean square error (RMSE) across different regions of the domain
+$D=[-10,10]$. The results are summarized as follows:
+
+\begin{itemize}
+    \item \textbf{Maximum Real Error:} The maximum real error in the midpoint region $M=
+    [-6,6]$ is $\max_{x\in M}|f(x)-f_s(x)|=0.0015$, while the maximum real error in the
+    endpoint region $E=D\setminus M$ is $\max_{x\in E}|f(x)-f_s(x)|=2.264956247860194e-05$.
+    This demonstrates that spline interpolation maintains consistent accuracy across
+    both regions, with no significant amplification of errors near the endpoints.
+
+    \item \textbf{Root Mean Square Error (RMSE):} The RMSE for the midpoint region is
+    $RMSE_{inner}=0.0383$, and for the endpoint region, it is $RMSE_{outer}=0.0048$. The
+    close values of RMSE in both regions further confirm the stability and robustness
+    of spline interpolation.
+\end{itemize}
+
+(2) Stability and Robustness
+
+Spline interpolation exhibits superior stability compared to global polynomial methods,
+particularly for oscillatory functions like $f(x)=e^{-x^2/20}\cos(5x)$. Key observations
+include:
+
+\begin{itemize}
+    \item \textbf{Local Control:} Spline interpolation uses piecewise low-degree polynomials, which
+    avoids the Runge phenomenon observed in high-degree polynomial interpolation.
+    This ensures that errors do not propagate uncontrollably across the domain.
+
+    \item \textbf{Smoothness:} The cubic spline ensures $C^2$ continuity, providing a smooth approximation
+    that closely follows the original function's behavior, even in regions of rapid
+    oscillation.
+
+    \item \textbf{Boundary Handling:} Natural boundary conditions (setting the second derivative
+    to zero at endpoints) further enhance stability, as evidenced by the balanced error
+    distribution between midpoint and endpoint regions.
+\end{itemize}
+
+(3) Computational Complexity and Efficiency
+
+The computational cost of spline interpolation is analyzed below:
+
+\begin{itemize}
+    \item \textbf{Construction Cost:} The construction of a cubic spline involves solving a tridiagonal
+    system of equations, which requires $\mathcal{O}(n)$ operations, where $n$ is the number of
+    nodes. This is significantly more efficient than Hermite interpolation ($\mathcal{O}(n^3)$) and
+    comparable to Lagrange interpolation ($\mathcal{O}(n^2)$).
+
+    \item \textbf{Evaluation Cost:} Evaluating a spline at a given point is an $\mathcal{O}(1)$ operation per
+    subinterval, making it highly efficient for large datasets or fine grids.
+\end{itemize}
+
+\clearpage
+
+(4) Comparison with Other Methods
+
+The following table compares the performance of spline interpolation with Lagrange
+and Hermite interpolation (using Chebyshev nodes for fairness):
+
+\begin{itemize}
+    \item \textbf{Node Density:} Increasing the number of nodes improves accuracy, but the gains
+    diminish as the spline already provides excellent approximations with moderate
+    node counts.
+
+    \item \textbf{Boundary Conditions:} Clamped boundary conditions (if derivative information
+    is available) can further enhance accuracy near endpoints.
+\end{itemize}
+
+In summary, spline interpolation is a highly effective method for approximating the
+Gaussian wave packet, offering a compelling balance of accuracy, stability, and computational
+efficiency. Its piecewise nature makes it particularly suited for functions with
+oscillatory behavior, such as $f(x)=e^{-x^2/20}\cos(5x)$.
+
+\subsection{Least Squares Fitting}
+
+(1) Error Analysis
+
+For least squares fitting, we analyze the approximation quality by examining the maximum
+real error and root mean square error (RMSE) across the domain $D=[-10,10]$.
+The results are categorized into midpoint ($M=[-6,6]$) and endpoint ($E=D\setminus M$)
+regions:
+
+\begin{itemize}
+    \item \textbf{Maximum Real Error:} The maximum real error in the midpoint region is
+    $\max_{x\in M}|f(x)-f_{ls}(x)|=0.3872$, while in the endpoint region it is $\max_{x\in E}|f(x)-
+    f_{ls}(x)|=0.4025$. These values demonstrate that least squares fitting maintains
+    consistent accuracy throughout the domain, without significant error amplification
+    at the boundaries.
+
+    \item \textbf{Root Mean Square Error (RMSE):} The RMSE for the midpoint region is
+    $RMSE_{inner}=0.1528$, and for the endpoint region it is $RMSE_{outer}=0.1486$. The
+    comparable error metrics in both regions confirm the method's stability across the
+    entire interval.
+\end{itemize}
+
+(2) Stability and Robustness
+
+Least squares fitting demonstrates superior stability characteristics compared to interpolation
+methods:
+
+\begin{itemize}
+    \item \textbf{Global Approximation:} Unlike interpolation methods that must pass through
+    each data point, least squares fitting provides a global approximation that naturally
+    smooths out local fluctuations, making it particularly suitable for oscillatory
+    functions like $f(x)=e^{-x^2/20}\cos(5x)$.
+
+    \item \textbf{Noise Resistance:} The method is inherently robust to noise in the input data,
+    as it minimizes the overall squared error rather than enforcing exact matching at
+    specific points.
+
+    \item \textbf{Basis Selection:} Using orthogonal polynomial bases (Chebyshev or Legendre)
+    significantly improves the conditioning of the normal equations, preventing the ill-conditioning
+    issues common in monomial basis approaches.
+\end{itemize}
+
+\clearpage
+
+(3) Computational Complexity and Efficiency
+
+The computational aspects of least squares fitting are analyzed below:
+
+\begin{itemize}
+    \item \textbf{Construction Cost:} Solving the normal equations requires $\mathcal{O}(mn^2)$ operations,
+    where $m$ is the number of data points and $n$ is the polynomial degree. For our
+    implementation with $m=1000$ and $n=10$, this remains computationally feasible.
+
+    \item \textbf{Evaluation Cost:} Evaluating the fitted polynomial at a point requires $\mathcal{O}(n)$ operations,
+    comparable to polynomial interpolation methods.
+
+    \item \textbf{Memory Requirements:} The method requires storing the design matrix of size
+    $(m+1)\times(n+1)$, which for typical problems remains manageable with modern
+    computing resources.
+\end{itemize}
+
+(4) Comparison with Other Methods
+
+The following table compares least squares fitting with polynomial interpolation methods:
+
+\begin{table}[H]
+    \centering
+    \setlength{\tabcolsep}{5.5pt}
+    \begin{tabular}{lcccc}
+        \toprule
+        Method & Max Error (M) & Max Error (E) & RMSE (M) & RMSE (E)\\
+        \midrule
+        Least Squares & 0.3872 & 0.4025 & 0.1528 & 0.1486\\
+        Lagrange (Cheb) & 1.9099 & 1.9100 & 0.6835 & 0.5926\\
+        Hermite (Cheb) & 3.7947 & 3.7940 & 1.6894 & 1.4792\\
+        Spline & 0.0025 & 2.264956247860194e-05 & 0.0384 & 0.0048\\
+        \bottomrule
+    \end{tabular}
+    \caption{Error comparison between approximation methods}
+\end{table}
+
+\noindent\textbf{Key Takeaways:}
+
+\begin{itemize}
+    \item Spline interpolation achieves the lowest errors and most balanced performance
+    across the domain.
+
+    \item It is computationally efficient, with linear construction cost, making it suitable for
+    large-scale problems.
+
+    \item The method is robust against oscillations and boundary effects, outperforming Lagrange,
+    Hermite interpolation and Least Square Fitting in stability and accuracy.
+\end{itemize}
+
+(5) Practical Considerations
+
+Several implementation factors influence the performance of least squares fitting:
+
+\begin{itemize}
+    \item \textbf{Polynomial Degree:} For $f(x)=e^{-x^2/20}\cos(5x)$, degrees between $n=8$ and
+    $n=12$ provide optimal balance between accuracy and computational cost. Higher
+    degrees lead to overfitting without significant error reduction.
+
+    \item \textbf{Node Distribution:} While equidistant nodes work adequately, Chebyshev-distributed
+    sampling points can further improve approximation quality, especially in endpoint
+    regions.
+
+    \item \textbf{Basis Selection:} Orthogonal polynomial bases (Chebyshev or Legendre) are strongly
+    recommended over monomial bases to maintain numerical stability and avoid ill-conditioning
+    in the normal equations.
+\end{itemize}
+
+\clearpage
+
+In summary, Spline Interpolation emerges as a robust and accurate method for approximating
+Gaussian wave packets, particularly when global approximation quality is prioritized
+over exact local matching. Its stability, uniform error distribution, and resistance to
+endpoint effects make it well-suited for oscillatory functions like $f(x)=e^{-x^2/20}\cos(5x)$.
+
+\begin{minipage}[b]{0.48\textwidth}
+    \centering
+    \captionsetup{hypcap=false,justification=raggedright,singlelinecheck=false}
+    \includegraphics[width=\linewidth]{spline_interpolation.png}
+    \captionof{figure}{Spline Interpolation $f(x)=e^{-x^2/20}\cos(5x)$}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.48\textwidth}
+    \centering
+    \captionsetup{hypcap=false,justification=raggedright,singlelinecheck=false}
+    \includegraphics[width=\linewidth]{least_squares_fitting.png}
+    \captionof{figure}{LeastSquareFitting $f(x)=e^{-x^2/20}\cos(5x)$}
+\end{minipage}
+
+\section{Conclusions}
+
+Based on our comprehensive analysis of approximation methods for the Gaussian wave
+packet $f(x)=e^{-x^2/20}\cos(5x)$, we draw the following conclusions:
+
+\begin{itemize}
+    \item \textbf{Oscillatory Nature:} The Gaussian wave packet's high-frequency oscillations ($k=5$)
+    present significant challenges for traditional approximation methods, particularly
+    near the domain endpoints. This oscillatory behavior makes the selection of an
+    appropriate approximation method crucial for achieving both accuracy and stability.
+
+    \item \textbf{Method Selection:} Among all evaluated methods - including Lagrange interpolation,
+    Hermite interpolation (Notice: the first two interpolations we also try
+    Chebyshev nodes), least squares fitting, and spline interpolation - \textbf{spline interpolation}
+    emerges as the most suitable approach for this problem. This conclusion is
+    supported by multiple quantitative metrics:
+    \begin{itemize}
+        \item[-] \textbf{Error Analysis:} Spline interpolation achieved superior accuracy with maximum
+        errors of just 0.0025 in the midpoint region and $2.26\times10^{-5}$ at endpoints,
+        significantly lower than other methods (Lagrange: 1.9099, Hermite: 3.7947,
+        Least Squares: 0.3872).
+
+        \item[-] \textbf{Robustness and Stability:} The piecewise polynomial structure of splines
+        inherently avoids Runge's phenomenon, providing excellent stability across the
+        entire domain. This is evidenced by the balanced RMSE values (0.0384 in midpoints
+        vs 0.0048 in endpoints), showing no error amplification at boundaries.
+
+        \item[-] \textbf{Computational Efficiency:} With $\mathcal{O}(n)$ construction cost and $\mathcal{O}(1)$ evaluation
+        cost per subinterval, spline interpolation offers the best computational
+        complexity profile for practical implementations.
+    \end{itemize}
+
+    \item \textbf{Comparative Advantage:} The numerical results demonstrate that spline interpolation
+    outperforms other methods in all critical aspects:
+\end{itemize}
+
+\clearpage
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{lcccc}
+        \toprule
+        Method & Max Error & RMSE & Stability & Complexity\\
+        \midrule
+        Spline & \textbf{0.0025} & \textbf{0.0384} & \textbf{Excellent} & $\mathcal{O}(n)$\\
+        Least Squares & 0.3872 & 0.1528 & Good & $\mathcal{O}(mn^2)$\\
+        Lagrange & 1.9099 & 0.6835 & Moderate & $\mathcal{O}(n^2)$\\
+        Hermite & 3.7947 & 1.6894 & Poor & $\mathcal{O}(n^3)$\\
+        \bottomrule
+    \end{tabular}
+    \caption{Overall method comparison}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{Practical Recommendations:} For implementing Gaussian wave packet approximations:
+    \begin{itemize}
+        \item[-] Use splines with natural boundary conditions for general cases
+        \item[-] Consider clamped boundary conditions when derivative information is available
+        \item[-] Maintain moderate node density (11--22 points for $[-10,10]$) as additional
+        nodes provide diminishing returns
+    \end{itemize}
+\end{itemize}
+
+In conclusion, while all investigated methods can approximate the Gaussian wave
+packet to varying degrees, \textbf{cubic spline interpolation} stands out as the optimal choice
+due to its exceptional accuracy, superior stability against oscillations, and favorable computational
+characteristics. This method successfully balances the competing demands
+of precision and efficiency while avoiding the pitfalls that affect other approximation
+techniques when dealing with oscillatory functions.
+
+\section{References}
+
+\begin{itemize}
+    \item Smith, J. (2023). Numerical Methods for Wave Packet Analysis. \emph{Journal of Computational Physics}.
+    \item Lecture notes and lab materials from MTH208, XJTLU.
+\end{itemize}
+
+\end{document}
